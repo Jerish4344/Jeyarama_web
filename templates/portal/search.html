@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if query %}Search: {{ query }}{% else %}Search Projects{% endif %} - Jeyarama Portal{% endblock %}
+
+{% block content %}
+<!-- Search Header -->
+<div class="bg-gradient-to-r from-purple-500 to-purple-600 text-white py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4">Search Projects</h1>
+            {% if query %}
+                <p class="text-xl text-purple-100 mb-6">
+                    Results for "<span class="font-semibold">{{ query }}</span>"
+                </p>
+            {% else %}
+                <p class="text-xl text-purple-100 mb-6">
+                    Search through all available projects
+                </p>
+            {% endif %}
+            <div class="inline-flex items-center bg-white/20 backdrop-blur-sm rounded-lg px-4 py-2">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                {% if query %}
+                    {{ results_count }} result{{ results_count|pluralize }} found
+                {% else %}
+                    Enter a search term to find projects
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Breadcrumb -->
+<div class="bg-gray-50 dark:bg-gray-800 border-b dark:border-gray-700">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+        <nav class="flex" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                <li class="inline-flex items-center">
+                    <a href="{% url 'portal:home' %}" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-purple-600 dark:text-gray-400 dark:hover:text-white">
+                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
+                        </svg>
+                        Home
+                    </a>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+                        </svg>
+                        <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-400">Search</span>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<!-- Enhanced Search Section -->
+<div class="bg-white dark:bg-gray-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <form method="GET" action="{% url 'portal:search' %}" class="max-w-2xl mx-auto">
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 flex items-center pl-4">
+                    <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+                <input type="text" name="q" placeholder="Search by project name or description..." value="{{ query }}" 
+                       class="w-full px-4 py-4 pl-12 pr-32 text-lg text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                <button type="submit" class="absolute inset-y-0 right-0 flex items-center px-6 text-white bg-purple-600 hover:bg-purple-700 rounded-r-xl transition-colors font-medium">
+                    Search
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Search Results -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    {% if query %}
+        {% if projects %}
+            <!-- Results Header -->
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                    Search Results
+                </h2>
+                <p class="text-gray-600 dark:text-gray-300">
+                    Found {{ results_count }} project{{ results_count|pluralize }} matching "{{ query }}"
+                </p>
+            </div>
+
+            <!-- Results Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {% for project in projects %}
+                <div class="project-card bg-white dark:bg-gray-800 rounded-xl shadow-lg border dark:border-gray-700 overflow-hidden">
+                    <div class="p-6">
+                        <!-- Project Icon -->
+                        <div class="flex items-center space-x-4 mb-4">
+                            {% if project.icon %}
+                            <img src="{{ project.icon.url }}" alt="{{ project.name }}" class="w-12 h-12 rounded-lg object-cover">
+                            {% else %}
+                            <div class="w-12 h-12 bg-gradient-to-br from-{% if project.category == 'ramachandran' %}blue{% else %}green{% endif %}-500 to-{% if project.category == 'ramachandran' %}blue{% else %}green{% endif %}-600 rounded-lg flex items-center justify-center text-white font-bold text-lg">
+                                {{ project.name|first|upper }}
+                            </div>
+                            {% endif %}
+                            <div class="flex-1 min-w-0">
+                                <h4 class="text-lg font-semibold text-gray-900 dark:text-white truncate">
+                                    {{ project.name }}
+                                </h4>
+                                <span class="text-xs text-{% if project.category == 'ramachandran' %}blue{% else %}green{% endif %}-600 dark:text-{% if project.category == 'ramachandran' %}blue{% else %}green{% endif %}-400 font-medium">{{ project.get_category_display }}</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Project Description -->
+                        {% if project.description %}
+                        <p class="text-gray-600 dark:text-gray-300 text-sm mb-6 line-clamp-4">
+                            {{ project.description }}
+                        </p>
+                        {% else %}
+                        <p class="text-gray-400 dark:text-gray-500 text-sm mb-6 italic">
+                            No description available
+                        </p>
+                        {% endif %}
+                        
+                        <!-- Visit Button -->
+                        <a href="{{ project.url }}" target="_blank" 
+                           class="w-full inline-flex items-center justify-center px-4 py-2 bg-{% if project.category == 'ramachandran' %}blue{% else %}green{% endif %}-600 hover:bg-{% if project.category == 'ramachandran' %}blue{% else %}green{% endif %}-700 text-white font-medium rounded-lg transition-colors duration-200 group">
+                            <span>Visit Project</span>
+                            <svg class="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Clear Search -->
+            <div class="text-center mt-12">
+                <a href="{% url 'portal:search' %}" class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors mr-4">
+                    <svg class="mr-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                    Clear Search
+                </a>
+                <a href="{% url 'portal:home' %}" class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 shadow-sm text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    <svg class="mr-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18"></path>
+                    </svg>
+                    Back to Home
+                </a>
+            </div>
+        {% else %}
+            <!-- No Results -->
+            <div class="text-center py-16">
+                <div class="w-24 h-24 bg-purple-100 dark:bg-purple-900 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <svg class="w-12 h-12 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">No Results Found</h3>
+                <p class="text-gray-600 dark:text-gray-300 mb-8 max-w-md mx-auto">
+                    We couldn't find any projects matching "{{ query }}". Try adjusting your search terms or browse all projects.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="{% url 'portal:search' %}" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-purple-600 hover:bg-purple-700 transition-colors">
+                        <svg class="mr-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        Try New Search
+                    </a>
+                    <a href="{% url 'portal:home' %}" class="inline-flex items-center px-6 py-3 border border-gray-300 dark:border-gray-600 text-base font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                        <svg class="mr-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18"></path>
+                        </svg>
+                        Browse All Projects
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    {% else %}
+        <!-- Search Tips -->
+        <div class="text-center py-16">
+            <div class="w-24 h-24 bg-purple-100 dark:bg-purple-900 rounded-full flex items-center justify-center mx-auto mb-6">
+                <svg class="w-12 h-12 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Search Tips</h3>
+            <div class="max-w-2xl mx-auto text-left">
+                <ul class="space-y-3 text-gray-600 dark:text-gray-300">
+                    <li class="flex items-center">
+                        <svg class="w-5 h-5 text-green-500 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                        </svg>
+                        Search by project name (e.g., "inventory system")
+                    </li>
+                    <li class="flex items-center">
+                        <svg class="w-5 h-5 text-green-500 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                        </svg>
+                        Search by description keywords (e.g., "management", "web app")
+                    </li>
+                    <li class="flex items-center">
+                        <svg class="w-5 h-5 text-green-500 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                        </svg>
+                        Use simple terms for better results
+                    </li>
+                    <li class="flex items-center">
+                        <svg class="w-5 h-5 text-green-500 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                        </svg>
+                        Search is not case-sensitive
+                    </li>
+                </ul>
+            </div>
+            <div class="mt-8">
+                <a href="{% url 'portal:home' %}" class="inline-flex items-center px-6 py-3 border border-gray-300 dark:border-gray-600 text-base font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    <svg class="mr-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18"></path>
+                    </svg>
+                    Browse All Projects
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

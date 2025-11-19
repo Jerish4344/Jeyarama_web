@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ category_display }} Projects - Jeyarama Portal{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<div class="bg-gradient-to-r from-{% if category == 'ramachandran' %}blue{% else %}green{% endif %}-500 to-{% if category == 'ramachandran' %}blue{% else %}green{% endif %}-600 text-white py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4">{{ category_display }} Projects</h1>
+            <p class="text-xl text-{% if category == 'ramachandran' %}blue{% else %}green{% endif %}-100 mb-6">
+                Explore all {{ category_display }} company projects and initiatives
+            </p>
+            <div class="inline-flex items-center bg-white/20 backdrop-blur-sm rounded-lg px-4 py-2">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                </svg>
+                {{ projects.count }} project{{ projects.count|pluralize }} available
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Breadcrumb -->
+<div class="bg-gray-50 dark:bg-gray-800 border-b dark:border-gray-700">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+        <nav class="flex" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                <li class="inline-flex items-center">
+                    <a href="{% url 'portal:home' %}" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-{% if category == 'ramachandran' %}blue{% else %}green{% endif %}-600 dark:text-gray-400 dark:hover:text-white">
+                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
+                        </svg>
+                        Home
+                    </a>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+                        </svg>
+                        <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-400">{{ category_display }}</span>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<!-- Projects Grid -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    {% if projects %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {% for project in projects %}
+            <div class="project-card bg-white dark:bg-gray-800 rounded-xl shadow-lg border dark:border-gray-700 overflow-hidden">
+                <div class="p-6">
+                    <!-- Project Icon -->
+                    <div class="flex items-center space-x-4 mb-4">
+                        {% if project.icon %}
+                        <img src="{{ project.icon.url }}" alt="{{ project.name }}" class="w-12 h-12 rounded-lg object-cover">
+                        {% else %}
+                        <div class="w-12 h-12 bg-gradient-to-br from-{% if category == 'ramachandran' %}blue{% else %}green{% endif %}-500 to-{% if category == 'ramachandran' %}blue{% else %}green{% endif %}-600 rounded-lg flex items-center justify-center text-white font-bold text-lg">
+                            {{ project.name|first|upper }}
+                        </div>
+                        {% endif %}
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-lg font-semibold text-gray-900 dark:text-white truncate">
+                                {{ project.name }}
+                            </h4>
+                            <span class="text-xs text-{% if category == 'ramachandran' %}blue{% else %}green{% endif %}-600 dark:text-{% if category == 'ramachandran' %}blue{% else %}green{% endif %}-400 font-medium">{{ category_display }}</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Project Description -->
+                    {% if project.description %}
+                    <p class="text-gray-600 dark:text-gray-300 text-sm mb-6 line-clamp-4">
+                        {{ project.description }}
+                    </p>
+                    {% else %}
+                    <p class="text-gray-400 dark:text-gray-500 text-sm mb-6 italic">
+                        No description available
+                    </p>
+                    {% endif %}
+                    
+                    <!-- Visit Button -->
+                    <a href="{{ project.url }}" target="_blank" 
+                       class="w-full inline-flex items-center justify-center px-4 py-2 bg-{% if category == 'ramachandran' %}blue{% else %}green{% endif %}-600 hover:bg-{% if category == 'ramachandran' %}blue{% else %}green{% endif %}-700 text-white font-medium rounded-lg transition-colors duration-200 group">
+                        <span>Visit Project</span>
+                        <svg class="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Back to home link -->
+        <div class="text-center mt-12">
+            <a href="{% url 'portal:home' %}" class="inline-flex items-center px-6 py-3 border border-gray-300 dark:border-gray-600 shadow-sm text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                <svg class="mr-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18"></path>
+                </svg>
+                Back to All Projects
+            </a>
+        </div>
+    {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-16">
+            <div class="w-24 h-24 bg-{% if category == 'ramachandran' %}blue{% else %}green{% endif %}-100 dark:bg-{% if category == 'ramachandran' %}blue{% else %}green{% endif %}-900 rounded-full flex items-center justify-center mx-auto mb-6">
+                <svg class="w-12 h-12 text-{% if category == 'ramachandran' %}blue{% else %}green{% endif %}-600 dark:text-{% if category == 'ramachandran' %}blue{% else %}green{% endif %}-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                </svg>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">No {{ category_display }} Projects Yet</h3>
+            <p class="text-gray-600 dark:text-gray-300 mb-8 max-w-md mx-auto">
+                It looks like there are no {{ category_display }} projects available at the moment. Check back later or contact an administrator.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="{% url 'portal:home' %}" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-{% if category == 'ramachandran' %}blue{% else %}green{% endif %}-600 hover:bg-{% if category == 'ramachandran' %}blue{% else %}green{% endif %}-700 transition-colors">
+                    <svg class="mr-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18"></path>
+                    </svg>
+                    Back to Home
+                </a>
+                <a href="/admin/" target="_blank" class="inline-flex items-center px-6 py-3 border border-gray-300 dark:border-gray-600 text-base font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                    <svg class="mr-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                    </svg>
+                    Add Project (Admin)
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

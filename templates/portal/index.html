@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}Jeyarama Portal - Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="bg-gradient-to-br from-primary-50 to-blue-50 dark:from-gray-800 dark:to-gray-900 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h2 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">
+            Welcome to <span class="text-primary-600 dark:text-primary-400">Jeyarama Portal</span>
+        </h2>
+        <p class="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-3xl mx-auto">
+            Your central hub for accessing all Ramachandran and Jeyachandran company projects. 
+            Discover, explore, and connect with our digital ecosystem.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+            <div class="bg-white dark:bg-gray-800 rounded-lg px-6 py-3 shadow-md">
+                <span class="text-2xl font-bold text-primary-600 dark:text-primary-400">{{ total_projects }}</span>
+                <span class="text-gray-600 dark:text-gray-300 ml-2">Projects Available</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Projects Section -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Ramachandran Projects -->
+    <section class="mb-16">
+        <div class="flex items-center justify-between mb-8">
+            <h3 class="text-3xl font-bold text-gray-900 dark:text-white">
+                <span class="text-primary-600 dark:text-primary-400">Ramachandran</span> Projects
+            </h3>
+            <a href="{% url 'portal:category' 'ramachandran' %}" class="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-medium flex items-center space-x-1 transition-colors">
+                <span>View all</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+            </a>
+        </div>
+        
+        {% if ramachandran_projects %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {% for project in ramachandran_projects %}
+            <div class="project-card bg-white dark:bg-gray-800 rounded-xl shadow-lg border dark:border-gray-700 overflow-hidden">
+                <div class="p-6">
+                    <!-- Project Icon -->
+                    <div class="flex items-center space-x-4 mb-4">
+                        {% if project.icon %}
+                        <img src="{{ project.icon.url }}" alt="{{ project.name }}" class="w-12 h-12 rounded-lg object-cover">
+                        {% else %}
+                        <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-lg">
+                            {{ project.name|first|upper }}
+                        </div>
+                        {% endif %}
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-lg font-semibold text-gray-900 dark:text-white truncate">
+                                {{ project.name }}
+                            </h4>
+                            <span class="text-xs text-blue-600 dark:text-blue-400 font-medium">Ramachandran</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Project Description -->
+                    {% if project.description %}
+                    <p class="text-gray-600 dark:text-gray-300 text-sm mb-4 line-clamp-3">
+                        {{ project.description|truncatewords:15 }}
+                    </p>
+                    {% else %}
+                    <p class="text-gray-400 dark:text-gray-500 text-sm mb-4 italic">
+                        No description available
+                    </p>
+                    {% endif %}
+                    
+                    <!-- Visit Button -->
+                    <a href="{{ project.url }}" target="_blank" 
+                       class="w-full inline-flex items-center justify-center px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-lg transition-colors duration-200 group">
+                        <span>Visit Project</span>
+                        <svg class="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-12">
+            <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+            </svg>
+            <h4 class="text-lg font-medium text-gray-900 dark:text-white mb-2">No Ramachandran Projects Yet</h4>
+            <p class="text-gray-500 dark:text-gray-400">Projects will appear here once they are added by administrators.</p>
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- Jeyachandran Projects -->
+    <section>
+        <div class="flex items-center justify-between mb-8">
+            <h3 class="text-3xl font-bold text-gray-900 dark:text-white">
+                <span class="text-green-600 dark:text-green-400">Jeyachandran</span> Projects
+            </h3>
+            <a href="{% url 'portal:category' 'jeyachandran' %}" class="text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 font-medium flex items-center space-x-1 transition-colors">
+                <span>View all</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+            </a>
+        </div>
+        
+        {% if jeyachandran_projects %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {% for project in jeyachandran_projects %}
+            <div class="project-card bg-white dark:bg-gray-800 rounded-xl shadow-lg border dark:border-gray-700 overflow-hidden">
+                <div class="p-6">
+                    <!-- Project Icon -->
+                    <div class="flex items-center space-x-4 mb-4">
+                        {% if project.icon %}
+                        <img src="{{ project.icon.url }}" alt="{{ project.name }}" class="w-12 h-12 rounded-lg object-cover">
+                        {% else %}
+                        <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-lg flex items-center justify-center text-white font-bold text-lg">
+                            {{ project.name|first|upper }}
+                        </div>
+                        {% endif %}
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-lg font-semibold text-gray-900 dark:text-white truncate">
+                                {{ project.name }}
+                            </h4>
+                            <span class="text-xs text-green-600 dark:text-green-400 font-medium">Jeyachandran</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Project Description -->
+                    {% if project.description %}
+                    <p class="text-gray-600 dark:text-gray-300 text-sm mb-4 line-clamp-3">
+                        {{ project.description|truncatewords:15 }}
+                    </p>
+                    {% else %}
+                    <p class="text-gray-400 dark:text-gray-500 text-sm mb-4 italic">
+                        No description available
+                    </p>
+                    {% endif %}
+                    
+                    <!-- Visit Button -->
+                    <a href="{{ project.url }}" target="_blank" 
+                       class="w-full inline-flex items-center justify-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors duration-200 group">
+                        <span>Visit Project</span>
+                        <svg class="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-12">
+            <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+            </svg>
+            <h4 class="text-lg font-medium text-gray-900 dark:text-white mb-2">No Jeyachandran Projects Yet</h4>
+            <p class="text-gray-500 dark:text-gray-400">Projects will appear here once they are added by administrators.</p>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
